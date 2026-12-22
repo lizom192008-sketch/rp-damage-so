@@ -10,16 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Android NDK
-        uses: android-actions/setup-ndk@v3
-        with:
-          ndk-version: r27c
-          add-to-path: true
-      - name: Build RPDamageNumbers.so
+      - name: Install Android NDK r27c
         run: |
-          chmod +x build_ndk.sh || true
-          TARGET_ABI=arm64-v8a
-          NDK_ROOT="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME}}"
+          wget -q https://dl.google.com/android/repository/android-ndk-r27c-linux.zip -O ndk.zip
+          unzip -q ndk.zip -d "$RUNNER_TEMP/ndk"
+          NDK_ROOT="$RUNNER_TEMP/ndk/android-ndk-r27c"
           TOOLCHAIN="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++"
           "$TOOLCHAIN" -shared -fPIC -O2 -std=c++17 \
             -I. \
