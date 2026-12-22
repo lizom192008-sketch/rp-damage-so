@@ -1,0 +1,32 @@
+name: Build SO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Android NDK
+        uses: android-actions/setup-ndk@v3
+        with:
+          ndk-version: r27c
+          add-to-path: true
+      - name: Build RPDamageNumbers.so
+        run: |
+          chmod +x build_ndk.sh || true
+          TARGET_ABI=arm64-v8a
+          NDK_ROOT="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME}}"
+          TOOLCHAIN="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++"
+          "$TOOLCHAIN" -shared -fPIC -O2 -std=c++17 \
+            -I. \
+            RPDamageNumbers.cpp glue.cpp shv_shim.cpp \
+            -o RPDamageNumbers.so -llog
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RPDamageNumbers-so
+          path: RPDamageNumbers.so
